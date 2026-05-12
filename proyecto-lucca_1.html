@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Proyecto — Lucca</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f2ec;
+    --accent: #c8f535;
+    --accent2: #35f5a0;
+    --gray: #1a1a1a;
+    --gray2: #2a2a2a;
+    --text-muted: #888;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+  }
+  .cursor-follower {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+    opacity: 0.5;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.4;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 6vw 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-circle {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(200,245,53,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    right: -100px; top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+
+  .hero-name {
+    font-family: var(--font-display);
+    font-size: clamp(56px, 10vw, 120px);
+    font-weight: 800;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.4s forwards;
+  }
+
+  .hero-name span {
+    display: block;
+    -webkit-text-stroke: 1.5px var(--white);
+    color: transparent;
+  }
+
+  .hero-sub {
+    font-size: clamp(15px, 2vw, 18px);
+    font-weight: 300;
+    color: #aaa;
+    max-width: 480px;
+    line-height: 1.7;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--accent);
+    color: var(--black);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 16px 32px;
+    border-radius: 100px;
+    text-decoration: none;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.8s forwards;
+    transition: transform 0.2s ease, background 0.2s ease;
+    width: fit-content;
+  }
+  .hero-cta:hover { transform: scale(1.04); background: #d4f95a; }
+  .hero-cta svg { transition: transform 0.2s ease; }
+  .hero-cta:hover svg { transform: translateX(4px); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 40px;
+    left: 6vw;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.2s forwards;
+  }
+  .hero-scroll-line {
+    width: 40px;
+    height: 1px;
+    background: var(--text-muted);
+    animation: expandLine 1.5s ease 1.5s infinite alternate;
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 100px 6vw;
+    position: relative;
+  }
+
+  .section-number {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-number::before {
+    content: '';
+    width: 30px; height: 1px;
+    background: var(--accent);
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: 60px;
+  }
+
+  /* PROBLEMA */
+  .problema {
+    background: var(--gray);
+  }
+
+  .problema-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2px;
+    margin-bottom: 60px;
+  }
+
+  .problema-card {
+    background: var(--gray2);
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s ease;
+  }
+  .problema-card:hover { background: #333; }
+  .problema-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .problema-card:hover::before { transform: scaleX(1); }
+
+  .problema-emoji { font-size: 32px; margin-bottom: 20px; display: block; }
+  .problema-card h3 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .problema-card p { font-size: 14px; color: #999; line-height: 1.7; }
+
+  /* SOLUCION */
+  .solucion-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  @media (max-width: 768px) {
+    .solucion-wrap { grid-template-columns: 1fr; gap: 40px; }
+  }
+
+  .solucion-text p {
+    font-size: 16px;
+    color: #aaa;
+    line-height: 1.8;
+    margin-bottom: 20px;
+  }
+  .solucion-text strong { color: var(--white); }
+
+  .chat-mockup {
+    background: #111;
+    border-radius: 24px;
+    padding: 24px;
+    border: 1px solid #222;
+    position: relative;
+  }
+
+  .chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #222;
+    margin-bottom: 20px;
+  }
+
+  .chat-avatar {
+    width: 40px; height: 40px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .chat-info h4 {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .chat-info span { font-size: 11px; color: #25d366; }
+
+  .msg {
+    margin-bottom: 12px;
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .msg.show {
+    opacity: 1;
+    transform: translateY(0);
+    transition: all 0.4s ease;
+  }
+
+  .msg-bubble {
+    display: inline-block;
+    padding: 10px 16px;
+    border-radius: 18px;
+    font-size: 13px;
+    line-height: 1.5;
+    max-width: 85%;
+  }
+
+  .msg-in .msg-bubble { background: #222; color: #ddd; border-bottom-left-radius: 4px; }
+  .msg-out { text-align: right; }
+  .msg-out .msg-bubble { background: #005c4b; color: #fff; border-bottom-right-radius: 4px; }
+
+  .msg-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .msg-opt {
+    background: transparent;
+    border: 1px solid #333;
+    color: #25d366;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: var(--font-body);
+  }
+
+  /* MODELO DE NEGOCIO */
+  .modelo {
+    background: var(--gray);
+  }
+
+  .modelo-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0;
+    position: relative;
+  }
+
+  .modelo-step {
+    padding: 40px 32px;
+    position: relative;
+    border-right: 1px solid #333;
+  }
+  .modelo-step:last-child { border-right: none; }
+
+  .step-num {
+    font-family: var(--font-display);
+    font-size: 72px;
+    font-weight: 800;
+    color: #1e1e1e;
+    line-height: 1;
+    margin-bottom: 16px;
+    -webkit-text-stroke: 1px #333;
+  }
+
+  .step-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .step-desc { font-size: 13px; color: #888; line-height: 1.7; }
+
+  .step-tag {
+    display: inline-block;
+    margin-top: 16px;
+    background: rgba(200,245,53,0.1);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 100px;
+  }
+
+  /* NUMEROS */
+  .numeros-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2px;
+    margin-bottom: 60px;
+  }
+
+  .numero-card {
+    background: var(--gray2);
+    padding: 48px 32px;
+    text-align: center;
+  }
+
+  .numero-big {
+    font-family: var(--font-display);
+    font-size: clamp(48px, 6vw, 72px);
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .numero-label { font-size: 13px; color: #888; }
+
+  /* CASO REAL */
+  .caso-real {
+    background: var(--accent);
+    color: var(--black);
+  }
+
+  .caso-real .section-number { color: var(--black); }
+  .caso-real .section-number::before { background: var(--black); }
+  .caso-real .section-title { color: var(--black); }
+
+  .caso-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+
+  @media (max-width: 768px) {
+    .caso-grid { grid-template-columns: 1fr; }
+  }
+
+  .caso-info h3 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    color: var(--black);
+  }
+
+  .caso-info p { font-size: 15px; color: #333; line-height: 1.8; margin-bottom: 16px; }
+
+  .caso-tag {
+    display: inline-block;
+    background: var(--black);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+
+  .caso-servicios { list-style: none; }
+  .caso-servicios li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.15);
+    font-size: 14px;
+    color: #222;
+  }
+  .caso-servicios li strong { font-family: var(--font-display); font-weight: 700; }
+
+  /* ROADMAP */
+  .roadmap-list { list-style: none; }
+  .roadmap-item {
+    display: flex;
+    gap: 32px;
+    padding: 32px 0;
+    border-bottom: 1px solid #1e1e1e;
+    align-items: flex-start;
+    transition: all 0.3s ease;
+  }
+  .roadmap-item:hover { padding-left: 8px; }
+
+  .roadmap-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #333;
+    border: 2px solid #444;
+    flex-shrink: 0;
+    margin-top: 6px;
+    transition: all 0.3s ease;
+  }
+  .roadmap-item.done .roadmap-dot { background: var(--accent); border-color: var(--accent); }
+  .roadmap-item.current .roadmap-dot { background: var(--accent2); border-color: var(--accent2); box-shadow: 0 0 12px var(--accent2); }
+
+  .roadmap-content { flex: 1; }
+  .roadmap-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .roadmap-item.done .roadmap-label { color: var(--accent); }
+  .roadmap-item.current .roadmap-label { color: var(--accent2); }
+  .roadmap-item:not(.done):not(.current) .roadmap-label { color: #555; }
+
+  .roadmap-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .roadmap-desc { font-size: 14px; color: #777; line-height: 1.7; }
+
+  /* PEDIDO */
+  .pedido {
+    background: var(--gray);
+    text-align: center;
+  }
+
+  .pedido .section-title { text-align: center; }
+
+  .pedido-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2px;
+    max-width: 800px;
+    margin: 0 auto 60px;
+  }
+
+  .pedido-card {
+    background: var(--gray2);
+    padding: 40px 24px;
+    text-align: center;
+  }
+
+  .pedido-icon { font-size: 36px; margin-bottom: 16px; display: block; }
+  .pedido-card h3 {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .pedido-card p { font-size: 13px; color: #888; line-height: 1.6; }
+
+  .pedido-big {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800;
+    line-height: 1.2;
+    max-width: 700px;
+    margin: 0 auto 48px;
+  }
+  .pedido-big span { color: var(--accent); }
+
+  .pedido-firma {
+    font-size: 13px;
+    color: #555;
+    letter-spacing: 0.05em;
+  }
+  .pedido-firma strong { color: var(--white); }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 6vw;
+    border-top: 1px solid #1e1e1e;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-logo {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .footer-logo span { color: var(--accent); }
+
+  .footer-text { font-size: 12px; color: #555; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes expandLine {
+    from { width: 30px; }
+    to { width: 60px; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: var(--accent);
+    z-index: 9997;
+    transition: width 0.1s linear;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 20px 6vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.9), transparent);
+    backdrop-filter: blur(8px);
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--accent); }
+
+  .nav-tag {
+    font-size: 11px;
+    color: #555;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="follower"></div>
+<div class="progress-bar" id="progress"></div>
+
+<nav>
+  <div class="nav-logo">L<span>.</span>B</div>
+  <div class="nav-tag">Proyecto — 2025</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-circle"></div>
+  <div class="hero-tag">Presentación de proyecto personal</div>
+  <h1 class="hero-name">
+    Mi plan
+    <span>para ganar</span>
+    plata.
+  </h1>
+  <p class="hero-sub">Cómo voy a construir un negocio de chatbots para empresas locales cuando vuelva a Argentina — y por qué necesito su apoyo.</p>
+  <a href="#problema" class="hero-cta">
+    Ver el plan
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </a>
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    Deslizá para ver
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section class="problema" id="problema">
+  <div class="section-number">01 — El problema</div>
+  <h2 class="section-title reveal">Los negocios locales<br>pierden clientes.</h2>
+  <div class="problema-grid reveal">
+    <div class="problema-card">
+      <span class="problema-emoji">😴</span>
+      <h3>No responden rápido</h3>
+      <p>Un cliente manda WhatsApp a las 10pm preguntando precio. No hay respuesta. Al otro día ya contrató a otro.</p>
+    </div>
+    <div class="problema-card">
+      <span class="problema-emoji">📋</span>
+      <h3>Turnos desorganizados</h3>
+      <p>Todo se maneja a mano, por mensajes. Se pierden reservas, hay doble-booking, se olvidan clientes.</p>
+    </div>
+    <div class="problema-card">
+      <span class="problema-emoji">💸</span>
+      <h3>No tienen presupuesto</h3>
+      <p>Contratar personal extra no es opción para un negocio chico. Pero sí pueden pagar una solución barata y efectiva.</p>
+    </div>
+    <div class="problema-card">
+      <span class="problema-emoji">🤷</span>
+      <h3>No saben que existe</h3>
+      <p>Muchos dueños de negocios locales no conocen los chatbots de WhatsApp. Es una oportunidad enorme.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUCION -->
+<section id="solucion">
+  <div class="section-number">02 — La solución</div>
+  <h2 class="section-title reveal">Un chatbot que<br>trabaja 24/7.</h2>
+  <div class="solucion-wrap">
+    <div class="solucion-text reveal">
+      <p>Le armo a cada negocio un <strong>chatbot inteligente en WhatsApp</strong> que responde automáticamente, muestra los servicios, toma turnos y avisa al dueño — todo sin que ellos tengan que hacer nada.</p>
+      <p>El cliente escribe, el bot responde al instante, y la reserva queda registrada. El dueño solo tiene que confirmar.</p>
+      <p>Uso <strong>GoHighLevel</strong>, una plataforma profesional que también le da al cliente un panel para ver sus turnos, chats y reservas en tiempo real.</p>
+    </div>
+    <div class="chat-mockup reveal">
+      <div class="chat-header">
+        <div class="chat-avatar">💆</div>
+        <div class="chat-info">
+          <h4>UnLugar Estética</h4>
+          <span>● En línea</span>
+        </div>
+      </div>
+      <div id="chat-messages">
+        <div class="msg msg-in" id="m1">
+          <div class="msg-bubble">👋 ¡Hola! Bienvenida a <strong>UnLugar</strong> ✨ ¿En qué te podemos ayudar?</div>
+          <div class="msg-options">
+            <button class="msg-opt">📅 Sacar turno</button>
+            <button class="msg-opt">💆 Ver servicios</button>
+            <button class="msg-opt">🕕 Horarios</button>
+          </div>
+        </div>
+        <div class="msg msg-out" id="m2">
+          <div class="msg-bubble">Quiero sacar un turno 😊</div>
+        </div>
+        <div class="msg msg-in" id="m3">
+          <div class="msg-bubble">¡Genial! ¿Para qué servicio?</div>
+          <div class="msg-options">
+            <button class="msg-opt">✨ Limpieza Facial</button>
+            <button class="msg-opt">💉 Botox</button>
+          </div>
+        </div>
+        <div class="msg msg-out" id="m4">
+          <div class="msg-bubble">Limpieza facial 🌸</div>
+        </div>
+        <div class="msg msg-in" id="m5">
+          <div class="msg-bubble">¿Qué día y hora te queda mejor? Atendemos de <strong>18:00 a 22:00hs</strong> 🕕</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODELO DE NEGOCIO -->
+<section class="modelo">
+  <div class="section-number">03 — Cómo gano plata</div>
+  <h2 class="section-title reveal">El modelo<br>de negocio.</h2>
+  <div class="modelo-steps reveal">
+    <div class="modelo-step">
+      <div class="step-num">01</div>
+      <div class="step-title">Consigo el cliente</div>
+      <p class="step-desc">Hablo con negocios locales — peluquerías, centros de estética, dentistas, gimnasios. Les muestro el bot de mi mamá como ejemplo real.</p>
+      <span class="step-tag">Ventas</span>
+    </div>
+    <div class="modelo-step">
+      <div class="step-num">02</div>
+      <div class="step-title">Armo el chatbot</div>
+      <p class="step-desc">Configuro el bot personalizado para su negocio en GoHighLevel. Tarda entre 1 y 3 días según la complejidad.</p>
+      <span class="step-tag">Servicio</span>
+    </div>
+    <div class="modelo-step">
+      <div class="step-num">03</div>
+      <div class="step-title">Cobro mensual</div>
+      <p class="step-desc">El cliente me paga una mensualidad por mantenimiento y soporte. Ingreso recurrente, todos los meses.</p>
+      <span class="step-tag">Ingresos</span>
+    </div>
+    <div class="modelo-step">
+      <div class="step-num">04</div>
+      <div class="step-title">Escalo</div>
+      <p class="step-desc">Con 5 clientes ya tengo un ingreso estable. Con 10 clientes ya es un negocio serio. El límite lo pongo yo.</p>
+      <span class="step-tag">Crecimiento</span>
+    </div>
+  </div>
+</section>
+
+<!-- NUMEROS -->
+<section>
+  <div class="section-number">04 — Lo que cobro</div>
+  <h2 class="section-title reveal">¿Cuánto cobro<br>por cliente?</h2>
+  <div class="numeros-grid reveal" style="max-width:600px;">
+    <div class="numero-card">
+      <div class="numero-big">$450</div>
+      <div class="numero-label">USD por armar el bot (una vez)</div>
+    </div>
+    <div class="numero-card">
+      <div class="numero-big">$300</div>
+      <div class="numero-label">USD por mes por cliente</div>
+    </div>
+  </div>
+  <p class="reveal" style="color:#888;font-size:15px;max-width:520px;line-height:1.8;">
+    O sea, cada negocio me paga una vez para que le arme el bot, y después una mensualidad para que lo mantenga y mejore. Cuantos más clientes, más ingreso fijo todos los meses. 
+    <br><br>
+    <span style="color:#555;font-size:13px;">*(Sí, en pesos argentinos eso es bastante plata. No me hagan hacer la conversión porque me da vergüenza ajena lo bien que suena 😅)*</span>
+  </p>
+</section>
+
+<!-- CASO REAL -->
+<section class="caso-real">
+  <div class="section-number">05 — El primer caso</div>
+  <h2 class="section-title reveal">El negocio<br>de mamá.</h2>
+  <div class="caso-grid reveal">
+    <div class="caso-info">
+      <span class="caso-tag">Caso real · Resistencia, Chaco</span>
+      <h3>UnLugar Estética</h3>
+      <p>El primer chatbot lo voy a armar para el negocio de Silvana y Luciana. Es el caso de prueba perfecto — negocio real, clientes reales, impacto real.</p>
+      <p>Con este caso armado, tengo el portfolio para salir a vender a otros negocios de la ciudad.</p>
+    </div>
+    <div>
+      <ul class="caso-servicios">
+        <li>
+          <span>✨ Limpieza Facial</span>
+          <strong>$70.000 ARS</strong>
+        </li>
+        <li>
+          <span>💉 Toxina Botulínica</span>
+          <strong>$250.000 ARS</strong>
+        </li>
+        <li>
+          <span>📱 WhatsApp Faciales</span>
+          <strong>362 4-62-48-42</strong>
+        </li>
+        <li>
+          <span>📱 WhatsApp Bótox</span>
+          <strong>362 4-54-70-43</strong>
+        </li>
+        <li>
+          <span>🕕 Horario</span>
+          <strong>18:00 – 22:00hs</strong>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section>
+  <div class="section-number">06 — El camino</div>
+  <h2 class="section-title reveal">Qué hice y<br>qué sigue.</h2>
+  <ul class="roadmap-list reveal">
+    <li class="roadmap-item done">
+      <div class="roadmap-dot"></div>
+      <div class="roadmap-content">
+        <div class="roadmap-label">✓ Completado</div>
+        <div class="roadmap-title">Investigué el mercado</div>
+        <p class="roadmap-desc">Estudié el negocio de chatbots para pymes, plataformas disponibles, modelos de precios y oportunidades en Argentina.</p>
+      </div>
+    </li>
+    <li class="roadmap-item done">
+      <div class="roadmap-dot"></div>
+      <div class="roadmap-content">
+        <div class="roadmap-label">✓ Completado</div>
+        <div class="roadmap-title">Diseñé el primer chatbot</div>
+        <p class="roadmap-desc">Armé el flujo completo del bot para UnLugar — bienvenida, servicios, agenda de turnos y notificaciones automáticas.</p>
+      </div>
+    </li>
+    <li class="roadmap-item done">
+      <div class="roadmap-dot"></div>
+      <div class="roadmap-content">
+        <div class="roadmap-label">✓ Completado</div>
+        <div class="roadmap-title">Elegí la plataforma</div>
+        <p class="roadmap-desc">Decidí usar GoHighLevel — tiene todo integrado: chatbot, CRM, calendario, panel del cliente y conexión con WhatsApp.</p>
+      </div>
+    </li>
+    <li class="roadmap-item current">
+      <div class="roadmap-dot"></div>
+      <div class="roadmap-content">
+        <div class="roadmap-label">→ Ahora mismo</div>
+        <div class="roadmap-title">Estoy en Australia aprendiendo</div>
+        <p class="roadmap-desc">Desde el intercambio estoy preparando todo para cuando vuelva: el producto, el pitch de ventas y la estrategia de clientes. Sí, desde Australia. Sí, a 14.000km de casa. Sí, me lo tomo en serio. 🦘</p>
+      </div>
+    </li>
+    <li class="roadmap-item">
+      <div class="roadmap-dot"></div>
+      <div class="roadmap-content">
+        <div class="roadmap-label">Próximo paso</div>
+        <div class="roadmap-title">Volver a Argentina y arrancar</div>
+        <p class="roadmap-desc">Activar GoHighLevel, terminar el bot de UnLugar, salir a vender a los primeros clientes en Resistencia.</p>
+      </div>
+    </li>
+    <li class="roadmap-item">
+      <div class="roadmap-dot"></div>
+      <div class="roadmap-content">
+        <div class="roadmap-label">Meta</div>
+        <div class="roadmap-title">Crecer y ser independiente</div>
+        <p class="roadmap-desc">A medida que sume clientes, el negocio se sostiene solo. La idea es ir de a poco, aprender, mejorar y crecer sin apuros.</p>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<!-- APOYO / CURSOS -->
+<section class="modelo">
+  <div class="section-number">07 — El sistema de aprendizaje</div>
+  <h2 class="section-title reveal">No arranco<br>solo.</h2>
+  <p class="reveal" style="color:#aaa;font-size:16px;max-width:600px;line-height:1.8;margin-bottom:60px;">
+    Encontré un programa de un tipo que ya construyó su agencia desde cero y ahora enseña exactamente lo que quiero hacer. No es un curso de YouTube random — es un sistema completo con todo incluido.
+    <br><br>
+    <span style="color:#555;font-size:13px;">(Y no, no es una secta. Investigué. 😂)</span>
+  </p>
+  <div class="modelo-steps reveal">
+    <div class="modelo-step">
+      <div class="step-num">📚</div>
+      <div class="step-title">+5 Cursos completos</div>
+      <p class="step-desc">Desde cero hasta tener clientes pagando. Cómo armar el bot, cómo venderlo, cómo cobrar, cómo escalar. Todo explicado paso a paso.</p>
+      <span class="step-tag">Aprendizaje</span>
+    </div>
+    <div class="modelo-step">
+      <div class="step-num">🎥</div>
+      <div class="step-title">2 videollamadas por semana</div>
+      <p class="step-desc">Con el fundador del programa — un tipo que ya lo hizo y gana plata con esto. Puedo hacerle preguntas, mostrarle mi trabajo y que me corrija en tiempo real.</p>
+      <span class="step-tag">Mentoría</span>
+    </div>
+    <div class="modelo-step">
+      <div class="step-num">📋</div>
+      <div class="step-title">Plantillas, scripts y contratos</div>
+      <p class="step-desc">Textos para vender, contratos para firmar con clientes, presentaciones listas para usar. No tengo que inventar nada desde cero — ya está todo probado.</p>
+      <span class="step-tag">Recursos</span>
+    </div>
+    <div class="modelo-step">
+      <div class="step-num">🎁</div>
+      <div class="step-title">30 días gratis</div>
+      <p class="step-desc">Todo esto — los cursos, las llamadas, los recursos y GoHighLevel — es completamente gratis durante 30 días. Solo arranco cuando vuelva a Argentina para no desperdiciar ni un día.</p>
+      <span class="step-tag">Sin riesgo</span>
+    </div>
+  </div>
+</section>
+
+<!-- PEDIDO -->
+<section class="pedido">
+  <div class="section-number" style="justify-content:center">08 — Lo que necesito</div>
+  <h2 class="section-title reveal">¿Qué les pido<br>a ustedes?</h2>
+  <div class="pedido-cards reveal">
+    <div class="pedido-card">
+      <span class="pedido-icon">💳</span>
+      <h3>Ayuda con el pago</h3>
+      <p>GoHighLevel cuesta $97 USD/mes. Necesito que me ayuden a registrarme con una tarjeta cuando vuelva — el primer mes lo cubrimos juntos hasta que entre el primer cliente.</p>
+    </div>
+    <div class="pedido-card">
+      <span class="pedido-icon">🤝</span>
+      <h3>Confianza</h3>
+      <p>Que crean en el proyecto. No les estoy pidiendo que hagan nada — solo que me apoyen mientras arranco. Prometo no pedirles que aprendan qué es un chatbot. 😅</p>
+    </div>
+    <div class="pedido-card">
+      <span class="pedido-icon">🕊️</span>
+      <h3>Paciencia</h3>
+      <p>Que me dejen aprender a mi ritmo. Todo negocio tarda en arrancar — y este tiene una ventaja enorme: yo ya lo preparé desde el otro lado del planeta.</p>
+    </div>
+  </div>
+  <div class="pedido-big reveal">
+    "No les pido que <span>hagan</span> el negocio.<br>Les pido que me dejen <span>hacerlo yo.</span>"
+  </div>
+  <p class="pedido-firma">Con todo el amor y respeto — <strong>Lucca</strong> 🤍</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">L<span>.</span>B</div>
+  <div class="footer-text">Proyecto de negocio · Resistencia, Chaco · 2025</div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const follower = document.getElementById('follower');
+  let mx = 0, my = 0, fx = 0, fy = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 6 + 'px';
+    cursor.style.top = my - 6 + 'px';
+  });
+
+  function animateFollower() {
+    fx += (mx - fx - 18) * 0.12;
+    fy += (my - fy - 18) * 0.12;
+    follower.style.left = fx + 'px';
+    follower.style.top = fy + 'px';
+    requestAnimationFrame(animateFollower);
+  }
+  animateFollower();
+
+  // Progress bar
+  const progress = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+    progress.style.width = pct + '%';
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => observer.observe(r));
+
+  // Chat animation
+  const msgs = document.querySelectorAll('.msg');
+  let shown = 0;
+  function showNextMsg() {
+    if (shown < msgs.length) {
+      msgs[shown].classList.add('show');
+      shown++;
+      setTimeout(showNextMsg, 900);
+    }
+  }
+  const chatObserver = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) { showNextMsg(); chatObserver.disconnect(); }
+  }, { threshold: 0.3 });
+  chatObserver.observe(document.querySelector('.chat-mockup'));
+</script>
+</body>
+</html>
